@@ -217,6 +217,14 @@ fn assign_partial_req(
     if pred.patch.is_some() {
         pred.patch = Some(version.patch);
     }
+    if !version.pre.is_empty() {
+        if pred.minor.is_none() {
+            pred.minor = Some(version.minor);
+        }
+        if pred.patch.is_none() {
+            pred.patch = Some(version.patch);
+        }
+    }
     pred.pre = version.pre.clone();
     pred
 }
@@ -347,6 +355,30 @@ mod test {
 
             assert_req_bump("2.0.0", "1.0", "2.0");
             assert_req_bump("2.0.0", "^1.0", "^2.0");
+        }
+
+        #[test]
+        fn caret_major_prerelease() {
+            assert_req_bump("1.0.1-alpha.1", "1", "1.0.1-alpha.1");
+            assert_req_bump("2.0.0-alpha.1", "1", "2.0.0-alpha.1");
+            assert_req_bump("2.0.0-alpha.1", "^1", "^2.0.0-alpha.1");
+        }
+
+        #[test]
+        fn caret_minor_prerelease() {
+            assert_req_bump("1.0.1-alpha.1", "1.0", "1.0.1-alpha.1");
+            assert_req_bump("2.0.0-alpha.1", "1.0", "2.0.0-alpha.1");
+            assert_req_bump("2.0.0-alpha.1", "^1.0", "^2.0.0-alpha.1");
+        }
+
+        #[test]
+        fn tilde_minor_prerelease() {
+            assert_req_bump("2.0.0-alpha.1", "~1.0", "~2.0.0-alpha.1");
+        }
+
+        #[test]
+        fn equal_minor_prerelease() {
+            assert_req_bump("2.0.0-alpha.1", "=1.0", "=2.0.0-alpha.1");
         }
 
         #[test]
